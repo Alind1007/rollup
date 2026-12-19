@@ -908,6 +908,29 @@ The pattern to use for naming custom emitted assets to include in the build outp
 
 Forward slashes `/` can be used to place files in sub-directories. When using a function, `PreRenderedAsset` is a reduced version of the `OutputAsset` type in [`generateBundle`](../plugin-development/index.md#generatebundle) without the `fileName`. See also [`output.chunkFileNames`](#output-chunkfilenames), [`output.entryFileNames`](#output-entryfilenames).
 
+To share emitted assets across formats, use the same `output.dir` for each format and put the JavaScript chunks in format-specific subdirectories. For example:
+
+```js
+const sharedOutput = {
+	dir: 'dist',
+	entryFileNames: '[format]/[name].js',
+	chunkFileNames: '[format]/[name]-[hash].js',
+	assetFileNames: 'assets/[name]-[hash][extname]'
+};
+
+export default {
+	input: 'src/main.js',
+	output: [
+		{ ...sharedOutput, format: 'es' },
+		{ ...sharedOutput, format: 'cjs' }
+	]
+};
+```
+
+This keeps chunks in `dist/es` and `dist/cjs`, while assets are written to `dist/assets`. If both outputs emit the same asset under the same generated filename, both reference that path. Keeping `[hash]` in the pattern lets assets with different contents use different filenames. Assets with an explicit `fileName` do not use the pattern.
+
+With [`output.preserveModules`](#output-preservemodules), the `entryFileNames` pattern applies to each preserved module.
+
 ### output.banner/output.footer
 
 |  |  |
