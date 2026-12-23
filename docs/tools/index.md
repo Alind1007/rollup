@@ -239,9 +239,15 @@ gulp.task('build', () => {
 					sourcemap: true
 				})
 				.finally(() => bundle.close());
+		})
+		.catch(error => {
+			if (typeof error?.frame === 'string') console.error(error.frame);
+			throw error;
 		});
 });
 ```
+
+Rollup attaches a code frame to some errors. The `catch` handler prints it when available and rethrows the original error so Gulp still reports the task as failed.
 
 You may also use the `async/await` syntax:
 
